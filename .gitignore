@@ -20,3 +20,12 @@ venv/
 *.tmp
 *.bak
 *.egg-info/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
