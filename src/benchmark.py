@@ -505,7 +505,8 @@ def run_variance_benchmark(
 def plot_variance_benchmark(
     results: Dict,
     output_path: Union[str, Path] = "outputs/gradient_variance_benchmark.pdf",
-    show: bool = False
+    show: bool = False,
+    figsize: tuple = (8, 4),
 ) -> Path:
     """
     Generates a semi-log plot (log10(Var) vs n) of cost derivative variances
@@ -519,6 +520,8 @@ def plot_variance_benchmark(
         Destination path for saving the figure.
     show : bool
         Whether to display the plot interactively.
+    figsize : tuple
+        Figure size in inches (width, height).
 
     Returns
     -------
@@ -534,7 +537,7 @@ def plot_variance_benchmark(
     haar_err = np.array(results["haar_var_err"]) if "haar_var_err" in results and len(results["haar_var_err"]) == len(haar_var) else None
     mub_err = np.array(results["mub_var_err"]) if "mub_var_err" in results and len(results["mub_var_err"]) == len(mub_var) else None
 
-    fig, ax = plt.subplots(figsize=(8, 5.5), dpi=300)
+    fig, ax = plt.subplots(figsize=figsize, dpi=300)
 
     # Plot MUB curve and 95% confidence band
     ax.plot(
@@ -613,7 +616,7 @@ def plot_variance_benchmark(
     depth_str = f"L = {lf}n" if lf != 1 else "L = n"
 
     if is_mean_var:
-        ax.set_ylabel(r"Mean Cost Derivative Variance $(1/P) \sum \mathrm{Var}[\partial_k C]$", fontsize=12, fontweight="bold")
+        ax.set_ylabel("Mean Cost Derivative Variance\n" r"$(1/P) \sum_k \mathrm{Var}[\partial_k C]$", fontsize=11, fontweight="bold")
         ax.set_title(
             f"VQE Mean Cost Derivative Variance vs. System Size $n$\n"
             f"{ham_title}\n"
@@ -669,7 +672,7 @@ def plot_variance_benchmark(
 
     ax.set_xticks(qubits)
     ax.grid(True, which="both", linestyle=":", alpha=0.6)
-    ax.legend(fontsize=11, frameon=True, loc="best")
+    ax.legend(fontsize=9, frameon=True, loc="best")
 
     plt.tight_layout()
     fig.savefig(output_path)
