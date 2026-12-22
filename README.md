@@ -49,3 +49,14 @@ python scripts/draw_mub_circuits.py 3 --open # one n, open in Preview
 
 Writes `outputs/figures/mub_circuits_n{n}.pdf` (vector) and `.png`. Gates are recorded from
 `src/mub_circuit.py`, so the figures always show the circuits used in the simulations.
+
+## Exact variance (no simulation)
+
+```
+python scripts/plot_exact_variance.py        # TFIM and DM up to n = 100, about 20 seconds
+```
+
+`src/exact_variance.py` evaluates the variance formula at theta = 0 from the Pauli strings alone.
+Writes `outputs/exact_variance.json`, `.pdf` and `exact_variance_wmub.pdf` (no random baseline); the simulated points are read from the existing outputs.
+
+`python scripts/plot_model_gallery.py` does the same for eight spin models (`outputs/model_gallery.*`).
