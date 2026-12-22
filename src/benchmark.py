@@ -616,11 +616,11 @@ def plot_variance_benchmark(
     depth_str = f"L = {lf}n" if lf != 1 else "L = n"
 
     if is_mean_var:
-        ax.set_ylabel("Mean Cost Derivative Variance\n" r"$(1/P) \sum_k \mathrm{Var}[\partial_k C]$", fontsize=11, fontweight="bold")
+        ax.set_ylabel("Mean Cost Derivative Variance\n" r"$(1/P) \sum_m \mathrm{Var}[\partial_m C]$", fontsize=11, fontweight="bold")
         ax.set_title(
             f"VQE Mean Cost Derivative Variance vs. System Size $n$\n"
             f"{ham_title}\n"
-            f"HEA ({gates}) Depth ${depth_str}$, $(1/P) \\sum \\mathrm{{Var}}[\\partial_k C]$ ($N={results.get('num_samples', 1000)}$ samples)",
+            f"HEA ({gates}) Depth ${depth_str}$, $(1/P) \\sum \\mathrm{{Var}}[\\partial_m C]$ ($N={results.get('num_samples', 1000)}$ samples)",
             fontsize=11,
             pad=10
         )
@@ -634,7 +634,7 @@ def plot_variance_benchmark(
             pad=10
         )
     else:
-        ax.set_ylabel(r"Cost Derivative Variance $\mathrm{Var}[\partial_k C]$", fontsize=13, fontweight="bold")
+        ax.set_ylabel(r"Cost Derivative Variance $\mathrm{Var}[\partial_m C]$", fontsize=13, fontweight="bold")
         p_spec = str(results.get("param_idx_spec", "0"))
         if p_spec.lower() in ["mid", "middle"]:
             param_label = r"\partial_{\mathrm{mid}} C \ (\mathrm{Layer\ } n, \ \mathrm{Wire\ } \lfloor n/2 \rfloor)"
