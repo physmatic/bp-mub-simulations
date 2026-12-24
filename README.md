@@ -60,3 +60,4 @@ python scripts/plot_exact_variance.py        # TFIM and DM up to n = 100, about 
 Writes `outputs/exact_variance.json`, `.pdf` and `exact_variance_wmub.pdf` (no random baseline); the simulated points are read from the existing outputs.
 
 `python scripts/plot_model_gallery.py` does the same for eight spin models (`outputs/model_gallery.*`).
+With `--slides` it redraws the saved data with large labels (`outputs/model_gallery_slides.pdf`).

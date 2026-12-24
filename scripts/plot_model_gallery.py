@@ -1,6 +1,7 @@
 """Exact gradient variance of the RyRz + CZ ansatz for eight spin models (no simulation).
 
     python scripts/plot_model_gallery.py
+    python scripts/plot_model_gallery.py --slides   # large labels, from the saved json
 
 Writes outputs/model_gallery.json and outputs/model_gallery.pdf. Variances are averaged over
 the qubits, separately for the three kinds of generator: Y_i, Z_{i-1} Y_i Z_{i+1} (Ry behind
@@ -9,6 +10,7 @@ an odd number of CZ chains) and Z_i.
 
 import json
 import random
+import sys
 from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
@@ -96,6 +98,47 @@ def point(job):
     return {"n": n, **{k: float(np.mean(v[k])) for k, *_ in KINDS}}
 
 
+SLIDE_TITLES = ["TFIM, chain", "TFIM, 2D", "TFIM, spin glass", "DM, all-to-all",
+                "Heisenberg, chain", "Heisenberg + $Z$ field", "$J_1$-$J_2$, 2D", "Ising + $Z$ (diagonal)"]
+
+
+def plot_slides():
+    """Same data as model_gallery.pdf, drawn for a projector: model_gallery_slides.pdf."""
+    results = json.loads((OUTPUTS / "model_gallery.json").read_text())
+    fig, axes = plt.subplots(2, 4, figsize=(8.4, 3.9), sharex=True, sharey=True)
+    for ax, title, (name, *_) in zip(axes.flat, SLIDE_TITLES, MODELS):
+        rows = results[name]
+        zero = []
+        for kind, color, marker, label in KINDS:
+            y = [r[kind] for r in rows]
+            ax.plot([r["n"] for r in rows], [v if v > 0 else np.nan for v in y],
+                    color=color, marker=marker, ms=3.5, lw=1.6, label=label.replace(", generator", ":"))
+            if not any(y):
+                zero.append((label.split(",")[0], color))
+        if len(zero) == len(KINDS):
+            ax.text(0.5, 0.5, "all exactly 0", color="#B22222", transform=ax.transAxes,
+                    ha="center", va="center", fontsize=13, fontweight="bold")
+        else:
+            for text, color in zero:
+                ax.text(0.95, 0.08, text + " = 0", color=color, transform=ax.transAxes, ha="right", fontsize=12)
+        ax.set_yscale("log")
+        ax.set_ylim(5e-7, 3)
+        ax.set_yticks([1, 1e-2, 1e-4, 1e-6])
+        ax.minorticks_off()
+        ax.set_xlim(0, 106)
+        ax.set_xticks([0, 50, 100])
+        ax.tick_params(labelsize=11)
+        ax.set_title(title, fontsize=12, pad=4)
+        ax.grid(True, alpha=0.3)
+    fig.supylabel("Exact gradient variance", fontsize=12, x=0.012)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=12, frameon=False,
+               bbox_to_anchor=(0.5, -0.015), columnspacing=1.6, handletextpad=0.5)
+    fig.text(0.985, 0.03, "$n$ qubits", ha="right", fontsize=12)
+    fig.tight_layout(rect=(0, 0.075, 1, 1), h_pad=0.6, w_pad=0.6)
+    fig.savefig(OUTPUTS / "model_gallery_slides.pdf")
+
+
 def main():
     jobs = [(i, n) for i, (_, ns, _) in enumerate(MODELS) for n in ns]
     order = sorted(jobs, key=lambda job: -job[1])  # largest first
@@ -129,4 +172,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    plot_slides() if "--slides" in sys.argv[1:] else main()
