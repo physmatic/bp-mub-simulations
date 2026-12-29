@@ -112,9 +112,14 @@ def plot_slides():
         for kind, color, marker, label in KINDS:
             y = [r[kind] for r in rows]
             ax.plot([r["n"] for r in rows], [v if v > 0 else np.nan for v in y],
-                    color=color, marker=marker, ms=3.5, lw=1.6, label=label.replace(", generator", ":"))
+                    color=color, marker=marker, ms=3.5, lw=1.6, label=label.replace(", generator", ":"),
+                    # isolated nonzero values are accidental basis matches, not a trend: no line
+                    ls="-" if all(y) else "none")
             if not any(y):
                 zero.append((label.split(",")[0], color))
+            elif not all(y):
+                ax.text(0.95, 0.08, label.split(",")[0] + " = 0 at most $n$", color=color,
+                        transform=ax.transAxes, ha="right", fontsize=11)
         if len(zero) == len(KINDS):
             ax.text(0.5, 0.5, "all exactly 0", color="#B22222", transform=ax.transAxes,
                     ha="center", va="center", fontsize=13, fontweight="bold")
@@ -131,7 +136,7 @@ def plot_slides():
         ax.set_title(title, fontsize=12, pad=4)
         ax.grid(True, alpha=0.3)
     fig.supylabel("Exact gradient variance", fontsize=12, x=0.012)
-    handles, labels = axes[0, 0].get_legend_handles_labels()
+    handles, labels = axes[0, 3].get_legend_handles_labels()  # the panel where all three are lines
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=12, frameon=False,
                bbox_to_anchor=(0.5, -0.015), columnspacing=1.6, handletextpad=0.5)
     fig.text(0.985, 0.03, "$n$ qubits", ha="right", fontsize=12)
